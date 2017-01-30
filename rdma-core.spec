@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 12
-Release: 0.1.rc3.1%{?dist}
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -9,11 +9,7 @@ Summary: RDMA core userspace libraries and daemons
 #  providers/hfi1verbs Uses the 3 Clause BSD license
 License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
-# The initial release is due shortly, and in fact, an rc3 is now available:
-#   https://github.com/linux-rdma/rdma-core/archive/v12-rc3.tar.gz
-# However, to get the very latest, we're generating our own tarball for the moment:
-#   git archive --prefix rdma-core-12/ --output ~/rpmbuild/SOURCES/rdma-core-12.tgz HEAD
-Source: rdma-core-%{version}.tgz
+Source: https://github.com/linux-rdma/rdma-core/archive/%{name}-%{version}.tar.gz
 
 BuildRequires: binutils
 BuildRequires: cmake >= 2.8.11
@@ -212,7 +208,8 @@ In conjunction with the kernel ib_srp driver, srp_daemon allows you to
 discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 
 %prep
-%setup
+# The release tarball is wonky, unpacks with rdma-core in name twice
+%setup -n %{name}-%{name}-%{version}
 
 %build
 
@@ -442,5 +439,8 @@ rm -rf %{buildroot}/%{_initrddir}/
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %changelog
+* Fri Jan 27 2017 Jarod Wilson <jarod@redhat.com> - 12-1
+- Update to upstream final v12 release
+
 * Wed Jan 25 2017 Jarod Wilson <jarod@redhat.com> - 12-0.1.rc3.1
 - Initial import to Fedora package database via post-v12-rc3 git snapshot
