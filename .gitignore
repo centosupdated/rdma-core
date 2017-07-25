@@ -1,2 +1,4 @@
+*.src.rpm
 /rdma-core-12.tgz
 /rdma-core-12.tar.gz
+/rdma-core-14.tar.gz
