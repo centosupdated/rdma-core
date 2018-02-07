@@ -504,7 +504,7 @@ rm -f %{buildroot}/%{_sbindir}/srp_daemon.sh
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %changelog
-* Mon Feb 05 2018 Orion Poplawski <orion@nwra.com> - 16.2-3
+* Tue Feb 06 2018 Orion Poplawski <orion@nwra.com> - 16.2-3
 - Build for s390/x
 
 * Tue Feb 06 2018 Patrick Uiterwijk <patrick@puiterwijk.org> - 16.2-2
