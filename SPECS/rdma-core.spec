@@ -535,15 +535,14 @@ rm -rf %{buildroot}/%{_initrddir}/
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %changelog
+* Mon May 14 2018 Pablo Greco <pablo@fliagreco.com.ar> 15-7
+- Update to build on armv7hl
 
 * Tue Feb 27 2018 Jarod Wilson <jarod@redhat.com> 15-7
 - i40iw: revoke systemd udev rules auto-load on i40e hardware, due to
   causing problems with suspend and resume, and fall back to load via
   systemd rdma initscript.
 - Resolves: rhbz#1568325
-
-* Fri Apr 13 2018 Pablo Greco <pablo@fliagreco.com.ar> 15-6
-- Update to build on armv7hl
 
 * Mon Feb 19 2018 Jarod Wilson <jarod@redhat.com> 15-6
 - libbnxt_re: fix lat test failure in event mode
