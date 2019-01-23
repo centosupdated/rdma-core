@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 20.1
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 %ifnarch s390 %{arm}
@@ -265,7 +265,8 @@ discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
          -DCMAKE_INSTALL_RUNDIR:PATH=%{_rundir} \
          -DCMAKE_INSTALL_DOCDIR:PATH=%{_docdir}/%{name}-%{version} \
          -DCMAKE_INSTALL_UDEV_RULESDIR:PATH=%{_udevrulesdir} \
-	 %{EXTRA_CMAKE_FLAGS}
+	 %{EXTRA_CMAKE_FLAGS} \
+         .
 %make_jobs
 
 %install
@@ -487,6 +488,9 @@ rm -f %{buildroot}/%{_sbindir}/srp_daemon.sh
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %changelog
+* Wed Jan 23 2019 Björn Esser <besser82@fedoraproject.org> - 20.1-2
+- Append curdir to CMake invokation. (#1668512)
+
 * Fri Oct 19 2018 Jarod Wilson <jarod@redhat.com> - 20.1-1
 - Long overdue update to upstream v20.1 stable release
 
