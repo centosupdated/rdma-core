@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 27.0
-Release: 4%{?dist}
+Version: 28.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -10,6 +10,7 @@ Summary: RDMA core userspace libraries and daemons
 License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
+Patch1: 0001-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -70,7 +71,7 @@ BuildRequires: ninja-build
 %else
 # Fallback to make otherwise
 BuildRequires: make
-%define make_jobs make -v %{?_smp_mflags}
+%define make_jobs make VERBOSE=1 %{?_smp_mflags}
 %define cmake_install DESTDIR=%{buildroot} make install
 %endif
 
@@ -265,6 +266,7 @@ easy, object-oriented access to IB verbs.
 
 %prep
 %setup
+%autosetup -v -p1
 
 %build
 
@@ -563,9 +565,7 @@ rm -f %{buildroot}/%{_sbindir}/srp_daemon.sh
 
 %files -n libibverbs-utils
 %{_bindir}/ibv_*
-%{_bindir}/rxe_cfg
 %{_mandir}/man1/ibv_*
-%{_mandir}/man8/rxe*
 
 %files -n ibacm
 %config(noreplace) %{_sysconfdir}/rdma/ibacm_opts.cfg
@@ -639,9 +639,9 @@ rm -f %{buildroot}/%{_sbindir}/srp_daemon.sh
 %{_sbindir}/run_srp_daemon
 %{_udevrulesdir}/60-srp_daemon.rules
 %{_mandir}/man1/ibsrpdm.1*
-%{_mandir}/man1/srp_daemon.1*
 %{_mandir}/man5/srp_daemon.service.5*
 %{_mandir}/man5/srp_daemon_port@.service.5*
+%{_mandir}/man8/srp_daemon.8*
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %if %{with_pyverbs}
@@ -651,6 +651,9 @@ rm -f %{buildroot}/%{_sbindir}/srp_daemon.sh
 %endif
 
 %changelog
+* Wed Feb 12 2020 Honggang Li <honli@redhat.com> - 28.0-1
+- Rebase to upstream release v28.0
+
 * Thu Jan 30 2020 Fedora Release Engineering <releng@fedoraproject.org> - 27.0-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
