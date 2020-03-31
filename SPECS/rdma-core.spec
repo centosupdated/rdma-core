@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 22.4
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -26,7 +26,7 @@ Patch103: 0003-man-Fix-return-value-for-ibv_reg_dm_mr.patch
 # Patches backported from master branch
 Patch104: 0004-Update-kernel-headers.patch
 Patch105: 0005-mlx5-Support-scatter-to-CQE-over-DCT-QP.patch
-Patch106: 0006-ibacm-only-open-InfiniBand-port.patch
+Patch106: 0001-ibacm-Do-not-open-non-InfiniBand-device.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -535,6 +535,10 @@ rm -rf %{buildroot}/%{_initrddir}/
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %changelog
+* Wed Feb 19 2020 Honggang Li <honli@redhat.com> - 22.4-2
+- Fix ibacm segfault for dual port HCA support IB and Ethernet
+- Resolves: rhbz#1793585
+
 * Thu Nov 21 2019 Jarod Wilson <jarod@redhat.com> 22.4-1
 - Update to v22.4 stable release
 - Support mlx5 scatter to CQE over DCT QP
