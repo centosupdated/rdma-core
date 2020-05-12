@@ -470,7 +470,7 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %{_mandir}/man3/rdma*
 %{_mandir}/man3/umad*
 %{_mandir}/man3/*_to_ibv_rate.*
-if 0%{?dma_coherent}
+%if 0%{?dma_coherent}
 %ifnarch s390
 %{_mandir}/man3/mlx4dv*
 %{_mandir}/man3/mlx5dv*
