@@ -1,5 +1,5 @@
 Name: rdma-core
-Version: 22.1
+Version: 22.4
 Release: 3%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
@@ -10,8 +10,6 @@ Summary: RDMA core userspace libraries and daemons
 License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
-# Diff between v22.1 and head of stable-v22 branch
-Patch0: 0000-rdma-core-v22.1-to-stable-v22-update.patch
 # Red Hat patches
 Patch1: 0001-redhat-kernel-init-ocrdma-is-tech-preview-too.patch
 Patch2: 0002-redhat-kernel-init-libi40iw-no-longer-tech-preview.patch
@@ -20,10 +18,19 @@ Patch4: 0004-Revert-redhat-remove-files-that-we-no-longer-use.patch
 Patch5: 0005-fix_mtu_limiting_for_ipoib.patch
 Patch6: 0006-srp_daemon-Remove-unsupported-systemd-configurations.patch
 Patch7: 0007-srp_daemon-srp_daemon.service-should-be-started-afte.patch
-# Additional upstream patches from master branch
-Patch101: 0101-Update-kernel-headers.patch
-Patch102: 0102-bnxt_re-lib-Enable-Broadcom-s-57500-RoCE-adapter.patch
-Patch103: 0103-mlx5-Add-new-device-IDs.patch
+Patch8: rdma-core-unclamp-ipoib-mtu.patch
+# Additional upstream patches from branch v23
+Patch11: 0101-Update-kernel-headers.patch
+Patch12: 0102-bnxt_re-lib-Enable-Broadcom-s-57500-RoCE-adapter.patch
+Patch13: 0103-mlx5-Add-new-device-IDs.patch
+# Additional upstream patches from stable-vX/master branch
+Patch101: 0001-srp_daemon-fix-a-double-free-segment-fault-for-ibsrp.patch
+Patch102: 0002-cxgb4-free-appropriate-pointer-in-error-case.patch
+Patch103: 0003-man-Fix-return-value-for-ibv_reg_dm_mr.patch
+# Patches backported from master branch
+Patch104: 0004-Update-kernel-headers.patch
+Patch105: 0005-mlx5-Support-scatter-to-CQE-over-DCT-QP.patch
+Patch106: 0001-ibacm-Do-not-open-non-InfiniBand-device.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -267,7 +274,6 @@ discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 
 %prep
 %setup
-%patch0 -p1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
@@ -275,9 +281,16 @@ discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
 %patch101 -p1
 %patch102 -p1
 %patch103 -p1
+%patch104 -p1
+%patch105 -p1
+%patch106 -p1
 
 %build
 
@@ -529,6 +542,26 @@ rm -rf %{buildroot}/%{_initrddir}/
 %doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
 
 %changelog
+* Mon Mar 30 2020 Honggang Li <honli@redhat.com> - 22.4-3
+- Restore three patches
+- Resolves: rhbz#1817412
+
+* Wed Feb 19 2020 Honggang Li <honli@redhat.com> - 22.4-2
+- Fix ibacm segfault for dual port HCA support IB and Ethernet
+- Resolves: rhbz#1793585
+
+* Thu Nov 21 2019 Jarod Wilson <jarod@redhat.com> 22.4-1
+- Update to v22.4 stable release
+- Support mlx5 scatter to CQE over DCT QP
+- Fix ibacm segfault on non-IB hardware
+- Resolves: rhbz#1715489
+- Resolves: rhbz#1712296
+
+* Tue Aug 27 2019 Jarod Wilson <jarod@redhat.com> 22.3-1
+- Update to v22.3 stable release
+- Unclamp IPoIP MTUs
+- Resolves: rhbz#1647541
+
 * Thu May 30 2019 Jarod Wilson <jarod@redhat.com> 22.1-3
 - Actually apply ConnectX-6 DX device ID patch
 - Related: rhbz#1687426
