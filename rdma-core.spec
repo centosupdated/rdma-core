@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 29.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -651,6 +651,9 @@ rm -f %{buildroot}/%{_sbindir}/srp_daemon.sh
 %endif
 
 %changelog
+* Tue May 26 2020 Miro Hrončok <mhroncok@redhat.com> - 29.0-2
+- Rebuilt for Python 3.9
+
 * Mon Apr 13 2020 Honggang Li <honli@redhat.com> - 29.0-1
 - Rebase to upstream release v29.0
 
