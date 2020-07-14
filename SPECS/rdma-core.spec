@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 29.0
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -21,6 +21,11 @@ Patch2: i40iw-autoload-breaks-suspend.patch
 Patch3: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
 # stable-v29 patch
 Patch101: 0001-ABI-Files.patch
+Patch102: 0002-mlx5-Allocate-accurate-aligned-DM-memory-size.patch
+Patch104: 0004-buildlib-Fix-a-warning-from-newer-pythons.patch
+Patch105: 0005-libibverbs-Fix-description-of-ibv_get_device_guid-ma.patch
+Patch106: 0006-verbs-Fix-ibv_create_wq-to-set-wq_context.patch
+Patch108: 0008-libibverbs-Fix-ABI_placeholder1-and-ABI_placeholder2.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -38,6 +43,7 @@ BuildRequires: valgrind-devel
 BuildRequires: systemd
 BuildRequires: python3-devel
 BuildRequires: sed
+BuildRequires: perl-generators
 
 Requires: dracut, kmod, systemd
 %if 0%{?fedora} >= 24
@@ -156,6 +162,9 @@ Device-specific plug-in ibverbs userspace drivers are included:
 %package -n libibverbs-utils
 Summary: Examples for the libibverbs library
 Requires: libibverbs%{?_isa} = %{version}-%{release}
+# rxe_cfg uses commands provided by these packages
+Requires: iproute
+Requires: ethtool
 
 %description -n libibverbs-utils
 Useful libibverbs example programs such as ibv_devinfo, which
@@ -227,11 +236,16 @@ In conjunction with the kernel ib_srp driver, srp_daemon allows you to
 discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 
 %prep
-%setup
+%setup -q
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
 %patch101 -p1
+%patch102 -p1
+%patch104 -p1
+%patch105 -p1
+%patch106 -p1
+%patch108 -p1
 
 %build
 
@@ -477,17 +491,17 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %doc %{_docdir}/%{name}/libibverbs.md
 %doc %{_docdir}/%{name}/rxe.md
 %doc %{_docdir}/%{name}/tag_matching.md
-%{_bindir}/rxe_cfg
 %{_mandir}/man7/rxe*
 %ifnarch s390
 %{_mandir}/man7/mlx4dv*
 %{_mandir}/man7/mlx5dv*
 %endif
-%{_mandir}/man8/rxe*
 
 %files -n libibverbs-utils
 %{_bindir}/ibv_*
 %{_mandir}/man1/ibv_*
+%{_bindir}/rxe_cfg
+%{_mandir}/man8/rxe*
 
 %files -n ibacm
 %config(noreplace) %{_sysconfdir}/rdma/ibacm_opts.cfg
@@ -564,6 +578,11 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %doc %{_docdir}/%{name}/ibsrpdm.md
 
 %changelog
+* Tue Jun 09 2020 Honggang Li <honli@redhat.com> - 29.0-3
+- BuildRequires perl-generators
+- Backport upstream stable-v29 commits
+- Resolves: bz1845420
+
 * Mon May 18 2020 Honggang Li <honli@redhat.com> - 29.0-2
 - Suppress ibdev2netdev warning messgae
 - Unversioned documentation directory
