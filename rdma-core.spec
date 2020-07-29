@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 30.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -662,6 +662,9 @@ fi
 %endif
 
 %changelog
+* Wed Jul 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 30.0-5
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_33_Mass_Rebuild
+
 * Thu Jul 02 2020 Stephen Gallagher <sgallagh@redhat.com> - 30.0-4
 - Don't throw script errors if udev is not installed
 
