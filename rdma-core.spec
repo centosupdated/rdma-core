@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 30.0
-Release: 6%{?dist}
+Version: 31.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -67,8 +67,8 @@ Conflicts: infiniband-diags <= 1.6.7
 # Ninja was introduced in FC23
 BuildRequires: ninja-build
 %define CMAKE_FLAGS -GNinja
-%define make_jobs ninja-build -C %{__cmake_builddir} -v %{?_smp_mflags}
-%define cmake_install DESTDIR=%{buildroot} ninja-build -C %{__cmake_builddir} install
+%define make_jobs ninja-build -C %{_vpath_builddir} -v %{?_smp_mflags}
+%define cmake_install DESTDIR=%{buildroot} ninja-build -C %{_vpath_builddir} install
 %else
 # Fallback to make otherwise
 BuildRequires: make
@@ -661,6 +661,9 @@ fi
 %endif
 
 %changelog
+* Wed Aug 19 2020 Honggang Li <honli@redhat.com> - 31.0-1
+- Rebase to upstream release v31.0
+
 * Thu Jul 30 2020 Honggang Li <honli@redhat.com> - 30.0-6
 - Update cmake options
 
