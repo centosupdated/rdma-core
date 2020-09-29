@@ -1,10 +1,8 @@
-From af898ec56092e273faa3abc7fe6d02c506e2f441 Mon Sep 17 00:00:00 2001
+From a71bdf9008efb5c28290e2ca7c58bc7d019f7194 Mon Sep 17 00:00:00 2001
 From: Honggang Li <honli@redhat.com>
 Date: Thu, 4 Jun 2020 14:33:38 +0800
 Subject: [PATCH] libibverbs: Fix ABI_placeholder1 and ABI_placeholder2
  assignment
-
-[ Upstream commit 88789b7ba618d55491026c74a9a31699805e5934 ]
 
 The assignment of ABI_placeholder1 and ABI_placeholder2 must be
 after the provider populated context_ex->ibv_create_flow and
@@ -18,13 +16,14 @@ with libibverbs released after 1111cf9895bb and call ibv_create_flow.
 
 Fixes: 1111cf9895bb ("verbs: Always allocate a verbs_context")
 Signed-off-by: Honggang Li <honli@redhat.com>
-Signed-off-by: Nicolas Morey-Chaisemartin <nmoreychaisemartin@suse.com>
+(cherry picked from commit 88789b7ba618d55491026c74a9a31699805e5934)
+Signed-off-by: Honggang Li <honli@redhat.com>
 ---
  libibverbs/device.c | 34 +++++++++++++++++-----------------
  1 file changed, 17 insertions(+), 17 deletions(-)
 
 diff --git a/libibverbs/device.c b/libibverbs/device.c
-index d71051343b0b..04fc087d431d 100644
+index 273768023078..6f2a32fe0586 100644
 --- a/libibverbs/device.c
 +++ b/libibverbs/device.c
 @@ -240,23 +240,6 @@ int verbs_init_context(struct verbs_context *context_ex,
