@@ -1,11 +1,7 @@
 Name: rdma-core
-Version: 26.0
-Release: 8%{?dist}
+Version: 29.0
+Release: 3%{?dist}
 Summary: RDMA core userspace libraries and daemons
-
-%ifnarch %{arm}
-%define dma_coherent 1
-%endif
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
 #  providers/ipathverbs/ Dual licensed using a BSD license with an extra patent clause
@@ -15,27 +11,21 @@ License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
 Source1: ibdev2netdev
+# Upstream had removed rxe_cfg from upstream git repo. RHEL-8.X has
+# to keep it for backward compatibility. 'rxe_cfg' and 'rxe_cfg.8.gz'
+# are extracted from libibverbs-26.0-8.el8 .
+Source2: rxe_cfg
+Source3: rxe_cfg.8.gz
 Patch1: redhat-kernel-init-libi40iw-no-longer-tech-preview.patch
 Patch2: i40iw-autoload-breaks-suspend.patch
 Patch3: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
-# stable-vX patches
+# stable-v29 patch
 Patch101: 0001-ABI-Files.patch
-Patch102: 0002-build-Do-not-enable-Wredundant-decls-twice.patch
-Patch103: 0003-man-Fix-wrong-field-in-ibv_wr_post-s-man-page.patch
-Patch104: 0004-pyverbs-Fix-WC-creation-process.patch
-Patch105: 0005-pyverbs-Fix-CQ-and-PD-assignment-in-QPAttr.patch
-Patch106: 0006-verbs-Set-missing-errno-in-ibv_cmd_reg_mr.patch
-Patch107: 0007-mlx5-Allow-insertion-of-duplicate-rules-using-DR-API.patch
-Patch108: 0008-cxgb4-free-appropriate-pointer-in-error-case.patch
-Patch109: 0009-cxgb4-always-query-device-before-initializing-chip-v.patch
-Patch110: 0010-buildlib-Remove-travis-CI.patch
-Patch111: 0011-build-Run-CI-builds-on-the-stable-branches-with-azp-.patch
-Patch112: 0012-build-Update-ABI-files.patch
-# libbnxt_re support for some new device ids and generation id
-Patch201: 0001-bnxt_re-lib-Add-remaining-pci-ids-for-gen-P5-devices.patch
-Patch202: 0002-bnxt_re-lib-Recognize-additional-5750x-device-ID-s.patch
-# Fix an ibacm segment fault issue
-Patch301: 0001-ibacm-Do-not-open-non-InfiniBand-device.patch
+Patch102: 0002-mlx5-Allocate-accurate-aligned-DM-memory-size.patch
+Patch104: 0004-buildlib-Fix-a-warning-from-newer-pythons.patch
+Patch105: 0005-libibverbs-Fix-description-of-ibv_get_device_guid-ma.patch
+Patch106: 0006-verbs-Fix-ibv_create_wq-to-set-wq_context.patch
+Patch108: 0008-libibverbs-Fix-ABI_placeholder1-and-ABI_placeholder2.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -53,6 +43,7 @@ BuildRequires: valgrind-devel
 BuildRequires: systemd
 BuildRequires: python3-devel
 BuildRequires: sed
+BuildRequires: perl-generators
 
 Requires: dracut, kmod, systemd
 %if 0%{?fedora} >= 24
@@ -79,7 +70,7 @@ BuildRequires: ninja-build
 %else
 # Fallback to make otherwise
 BuildRequires: make
-%define make_jobs make -v %{?_smp_mflags}
+%define make_jobs make VERBOSE=1 %{?_smp_mflags}
 %define cmake_install DESTDIR=%{buildroot} make install
 %endif
 
@@ -96,18 +87,12 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 Requires: libibverbs = %{version}-%{release}
 Provides: libibverbs-devel = %{version}-%{release}
 Obsoletes: libibverbs-devel < %{version}-%{release}
-Provides: libibverbs-devel-static = %{version}-%{release}
-Obsoletes: libibverbs-devel-static < %{version}-%{release}
 Requires: libibumad = %{version}-%{release}
 Provides: libibumad-devel = %{version}-%{release}
 Obsoletes: libibumad-devel < %{version}-%{release}
-Provides: libibumad-static = %{version}-%{release}
-Obsoletes: libibumad-static < %{version}-%{release}
 Requires: librdmacm = %{version}-%{release}
 Provides: librdmacm-devel = %{version}-%{release}
 Obsoletes: librdmacm-devel < %{version}-%{release}
-Provides: librdmacm-static = %{version}-%{release}
-Obsoletes: librdmacm-static < %{version}-%{release}
 Requires: ibacm = %{version}-%{release}
 Provides: ibacm-devel = %{version}-%{release}
 Obsoletes: ibacm-devel < %{version}-%{release}
@@ -116,18 +101,6 @@ Provides: infiniband-diags-devel = %{version}-%{release}
 Obsoletes: infiniband-diags-devel < %{version}-%{release}
 Provides: libibmad-devel = %{version}-%{release}
 Obsoletes: libibmad-devel < %{version}-%{release}
-Provides: libcxgb4-static = %{version}-%{release}
-Obsoletes: libcxgb4-static < %{version}-%{release}
-Provides: libhfi1-static = %{version}-%{release}
-Obsoletes: libhfi1-static < %{version}-%{release}
-%if 0%{?dma_coherent}
-Provides: libmlx4-static = %{version}-%{release}
-Obsoletes: libmlx4-static < %{version}-%{release}
-Provides: libmlx5-static = %{version}-%{release}
-Obsoletes: libmlx5-static < %{version}-%{release}
-%endif
-Provides: libi40iw-devel-static = %{version}-%{release}
-Obsoletes: libi40iw-devel-static < %{version}-%{release}
 
 %description devel
 RDMA core development libraries and headers.
@@ -155,18 +128,14 @@ Provides: libhfi1 = %{version}-%{release}
 Obsoletes: libhfi1 < %{version}-%{release}
 Provides: libi40iw = %{version}-%{release}
 Obsoletes: libi40iw < %{version}-%{release}
-%if 0%{?dma_coherent}
 Provides: libmlx4 = %{version}-%{release}
 Obsoletes: libmlx4 < %{version}-%{release}
 %ifnarch s390
 Provides: libmlx5 = %{version}-%{release}
 Obsoletes: libmlx5 < %{version}-%{release}
 %endif
-%endif
 Provides: librxe = %{version}-%{release}
 Obsoletes: librxe < %{version}-%{release}
-Provides: libusnic_verbs = %{version}-%{release}
-Obsoletes: libusnic_verbs < %{version}-%{release}
 
 %description -n libibverbs
 libibverbs is a library that allows userspace processes to use RDMA
@@ -191,6 +160,9 @@ Device-specific plug-in ibverbs userspace drivers are included:
 %package -n libibverbs-utils
 Summary: Examples for the libibverbs library
 Requires: libibverbs%{?_isa} = %{version}-%{release}
+# rxe_cfg uses commands provided by these packages
+Requires: iproute
+Requires: ethtool
 
 %description -n libibverbs-utils
 Useful libibverbs example programs such as ibv_devinfo, which
@@ -237,7 +209,7 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 Requires: libibverbs%{?_isa} = %{version}-%{release}
 
 %description -n librdmacm
-librdmacm provides a userspace RDMA Communication Managment API.
+librdmacm provides a userspace RDMA Communication Management API.
 
 %package -n librdmacm-utils
 Summary: Examples for the librdmacm library
@@ -262,25 +234,16 @@ In conjunction with the kernel ib_srp driver, srp_daemon allows you to
 discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 
 %prep
-%setup
+%setup -q
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
 %patch101 -p1
 %patch102 -p1
-%patch103 -p1
 %patch104 -p1
 %patch105 -p1
 %patch106 -p1
-%patch107 -p1
 %patch108 -p1
-%patch109 -p1
-%patch110 -p1
-%patch111 -p1
-%patch112 -p1
-%patch201 -p1
-%patch202 -p1
-%patch301 -p1
 
 %build
 
@@ -308,7 +271,7 @@ discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
          -DCMAKE_INSTALL_SYSTEMD_SERVICEDIR:PATH=%{_unitdir} \
          -DCMAKE_INSTALL_INITDDIR:PATH=%{_initrddir} \
          -DCMAKE_INSTALL_RUNDIR:PATH=%{_rundir} \
-         -DCMAKE_INSTALL_DOCDIR:PATH=%{_docdir}/%{name}-%{version} \
+         -DCMAKE_INSTALL_DOCDIR:PATH=%{_docdir}/%{name} \
          -DCMAKE_INSTALL_UDEV_RULESDIR:PATH=%{_udevrulesdir} \
          -DCMAKE_INSTALL_PERLDIR:PATH=%{perl_vendorlib} \
          -DWITH_IBDIAGS_COMPAT:BOOL=False \
@@ -333,23 +296,21 @@ mkdir -p %{buildroot}%{dracutlibdir}/modules.d/05rdma
 mkdir -p %{buildroot}%{sysmodprobedir}
 install -D -m0644 redhat/rdma.conf %{buildroot}/%{_sysconfdir}/rdma/rdma.conf
 install -D -m0644 redhat/rdma.sriov-vfs %{buildroot}/%{_sysconfdir}/rdma/sriov-vfs
-%if 0%{?dma_coherent}
 install -D -m0644 redhat/rdma.mlx4.conf %{buildroot}/%{_sysconfdir}/rdma/mlx4.conf
-%endif
 install -D -m0644 redhat/rdma.service %{buildroot}%{_unitdir}/rdma.service
 install -D -m0755 redhat/rdma.modules-setup.sh %{buildroot}%{dracutlibdir}/modules.d/05rdma/module-setup.sh
 install -D -m0644 redhat/rdma.udev-rules %{buildroot}%{_udevrulesdir}/98-rdma.rules
-%if 0%{?dma_coherent}
 install -D -m0644 redhat/rdma.mlx4.sys.modprobe %{buildroot}%{sysmodprobedir}/libmlx4.conf
-%endif
 install -D -m0755 redhat/rdma.kernel-init %{buildroot}%{_libexecdir}/rdma-init-kernel
 install -D -m0755 redhat/rdma.sriov-init %{buildroot}%{_libexecdir}/rdma-set-sriov-vf
-%if 0%{?dma_coherent}
 install -D -m0755 redhat/rdma.mlx4-setup.sh %{buildroot}%{_libexecdir}/mlx4-setup.sh
-%endif
 
 # ibdev2netdev helper script
 install -D -m0755 %{SOURCE1} %{buildroot}%{_bindir}/
+
+# rxe_cfg
+install -D -m0755 %{SOURCE2} %{buildroot}%{_bindir}/
+install -D -m0644 %{SOURCE3} %{buildroot}%{_mandir}/man8/
 
 # ibacm
 bin/ib_acme -D . -O
@@ -374,27 +335,28 @@ rm -f %{buildroot}/%{_libdir}/libibverbs/libipathverbs-rdmav*.so
 rm -f %{buildroot}/%{_sysconfdir}/libibverbs.d/ipathverbs.driver
 find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 
-# infiniband-diags
+%post -n rdma-core
+# we ship udev rules, so trigger an update.
+/sbin/udevadm trigger --subsystem-match=infiniband --action=change || true
+/sbin/udevadm trigger --subsystem-match=net --action=change || true
+/sbin/udevadm trigger --subsystem-match=infiniband_mad --action=change || true
+
 %post -n infiniband-diags -p /sbin/ldconfig
 %postun -n infiniband-diags
 %ldconfig_postun
 
-# libibverbs
 %post -n libibverbs -p /sbin/ldconfig
 %postun -n libibverbs
 %ldconfig_postun
 
-# libibumad
 %post -n libibumad -p /sbin/ldconfig
 %postun -n libibumad
 %ldconfig_postun
 
-# librdmacm
 %post -n librdmacm -p /sbin/ldconfig
 %postun -n librdmacm
 %ldconfig_postun
 
-# ibacm
 %post -n ibacm
 %systemd_post ibacm.service
 %preun -n ibacm
@@ -402,7 +364,6 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %postun -n ibacm
 %systemd_postun_with_restart ibacm.service
 
-# srp_daemon
 %post -n srp_daemon
 %systemd_post srp_daemon.service
 %preun -n srp_daemon
@@ -410,7 +371,6 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %postun -n srp_daemon
 %systemd_postun_with_restart srp_daemon.service
 
-# iwpmd
 %post -n iwpmd
 %systemd_post iwpmd.service
 %preun -n iwpmd
@@ -420,15 +380,13 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 
 %files
 %dir %{_sysconfdir}/rdma
-%dir %{_docdir}/%{name}-%{version}
-%doc %{_docdir}/%{name}-%{version}/README.md
-%doc %{_docdir}/%{name}-%{version}/udev.md
+%dir %{_docdir}/%{name}
+%doc %{_docdir}/%{name}/README.md
+%doc %{_docdir}/%{name}/udev.md
 %config(noreplace) %{_sysconfdir}/rdma/*
 %config(noreplace) %{_sysconfdir}/udev/rules.d/*
-%if 0%{?dma_coherent}
 %ifnarch s390
 %config(noreplace) %{_sysconfdir}/modprobe.d/mlx4.conf
-%endif
 %endif
 %config(noreplace) %{_sysconfdir}/modprobe.d/truescale.conf
 %{_unitdir}/rdma-hw.target
@@ -438,14 +396,10 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %{dracutlibdir}/modules.d/05rdma/module-setup.sh
 %{_udevrulesdir}/../rdma_rename
 %{_udevrulesdir}/*
-%if 0%{?dma_coherent}
 %{sysmodprobedir}/libmlx4.conf
-%endif
 %{_libexecdir}/rdma-init-kernel
 %{_libexecdir}/rdma-set-sriov-vf
-%if 0%{?dma_coherent}
 %{_libexecdir}/mlx4-setup.sh
-%endif
 %{_libexecdir}/truescale-serdes.cmds
 %{_sbindir}/rdma-ndd
 %{_bindir}/ibdev2netdev
@@ -454,7 +408,7 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %license COPYING.*
 
 %files devel
-%doc %{_docdir}/%{name}-%{version}/MAINTAINERS
+%doc %{_docdir}/%{name}/MAINTAINERS
 %dir %{_includedir}/infiniband
 %dir %{_includedir}/rdma
 %{_includedir}/infiniband/*
@@ -468,12 +422,10 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %{_mandir}/man3/rdma*
 %{_mandir}/man3/umad*
 %{_mandir}/man3/*_to_ibv_rate.*
-%if 0%{?dma_coherent}
 %ifnarch s390
 %{_mandir}/man3/mlx4dv*
 %{_mandir}/man3/mlx5dv*
 %{_mandir}/man7/mlx5dv*
-%endif
 %endif
 %{_mandir}/man7/rdma_cm.*
 %{_mandir}/man3/ibnd_*
@@ -529,43 +481,39 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %dir %{_libdir}/libibverbs
 %{_libdir}/libibverbs*.so.*
 %{_libdir}/libibverbs/*.so
-%if 0%{?dma_coherent}
 %ifnarch s390
 %{_libdir}/libmlx4.so.*
 %{_libdir}/libmlx5.so.*
 %endif
-%endif
 %config(noreplace) %{_sysconfdir}/libibverbs.d/*.driver
-%doc %{_docdir}/%{name}-%{version}/libibverbs.md
-%doc %{_docdir}/%{name}-%{version}/rxe.md
-%doc %{_docdir}/%{name}-%{version}/tag_matching.md
-%{_bindir}/rxe_cfg
+%doc %{_docdir}/%{name}/libibverbs.md
+%doc %{_docdir}/%{name}/rxe.md
+%doc %{_docdir}/%{name}/tag_matching.md
 %{_mandir}/man7/rxe*
-%if 0%{?dma_coherent}
 %ifnarch s390
 %{_mandir}/man7/mlx4dv*
 %{_mandir}/man7/mlx5dv*
 %endif
-%endif
-%{_mandir}/man8/rxe*
 
 %files -n libibverbs-utils
 %{_bindir}/ibv_*
 %{_mandir}/man1/ibv_*
+%{_bindir}/rxe_cfg
+%{_mandir}/man8/rxe*
 
 %files -n ibacm
 %config(noreplace) %{_sysconfdir}/rdma/ibacm_opts.cfg
 %{_bindir}/ib_acme
 %{_sbindir}/ibacm
-%{_mandir}/man1/ibacm.*
 %{_mandir}/man1/ib_acme.*
 %{_mandir}/man7/ibacm.*
 %{_mandir}/man7/ibacm_prov.*
+%{_mandir}/man8/ibacm.*
 %{_unitdir}/ibacm.service
 %{_unitdir}/ibacm.socket
 %dir %{_libdir}/ibacm
 %{_libdir}/ibacm/*
-%doc %{_docdir}/%{name}-%{version}/ibacm.md
+%doc %{_docdir}/%{name}/ibacm.md
 
 %files -n iwpmd
 %{_sbindir}/iwpmd
@@ -581,7 +529,7 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %{_libdir}/librdmacm*.so.*
 %dir %{_libdir}/rsocket
 %{_libdir}/rsocket/librspreload.so*
-%doc %{_docdir}/%{name}-%{version}/librdmacm.md
+%doc %{_docdir}/%{name}/librdmacm.md
 %{_mandir}/man7/rsocket.*
 
 %files -n librdmacm-utils
@@ -621,13 +569,27 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %{_sbindir}/srp_daemon
 %{_sbindir}/srp_daemon.sh
 %{_sbindir}/run_srp_daemon
-%{_mandir}/man1/ibsrpdm.1*
-%{_mandir}/man1/srp_daemon.1*
 %{_mandir}/man5/srp_daemon.service.5*
 %{_mandir}/man5/srp_daemon_port@.service.5*
-%doc %{_docdir}/%{name}-%{version}/ibsrpdm.md
+%{_mandir}/man8/ibsrpdm.8*
+%{_mandir}/man8/srp_daemon.8*
+%doc %{_docdir}/%{name}/ibsrpdm.md
 
 %changelog
+* Tue Jun 09 2020 Honggang Li <honli@redhat.com> - 29.0-3
+- BuildRequires perl-generators
+- Backport upstream stable-v29 commits
+- Resolves: bz1845420
+
+* Mon May 18 2020 Honggang Li <honli@redhat.com> - 29.0-2
+- Suppress ibdev2netdev warning messgae
+- Unversioned documentation directory
+- Resolves: bz1794904, bz1824853
+
+* Tue Apr 14 2020 Honggang Li <honli@redhat.com> - 29.0-1
+- Update to upstream v29 release for features and fixes
+- Resolves: bz1790624
+
 * Fri Feb 07 2020 Honggang Li <honli@redhat.com> - 26.0-8
 - Fix an ibacm segfault issue for dual port HCA support IB and Ethernet
 - Resolves: bz1793736
