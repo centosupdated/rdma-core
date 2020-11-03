@@ -161,7 +161,7 @@ if [ "x$oldstyle" == "xn" ]; then
               if [ -f $filepath_vpd ]; then
                 tmp=$ifs
                 ifs=":"
-                vpd_content=`cat $filepath_vpd`
+                vpd_content=`cat $filepath_vpd | tr -d '\0'`
                 devdesc=$(printf "%-15s" "$(echo $vpd_content | strings | head -1)")
                 partid=$(printf "%-11s" "$(echo $vpd_content | strings | head -4 | tail -1 | gawk '{print $1}')")
                 ifs=$tmp
