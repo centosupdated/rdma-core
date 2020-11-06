@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 29.0
-Release: 3%{?dist}
+Version: 32.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -16,18 +16,14 @@ Source1: ibdev2netdev
 # are extracted from libibverbs-26.0-8.el8 .
 Source2: rxe_cfg
 Source3: rxe_cfg.8.gz
-Patch1: redhat-kernel-init-libi40iw-no-longer-tech-preview.patch
-Patch2: i40iw-autoload-breaks-suspend.patch
 Patch3: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
-# stable-v29 patch
+# stable-v32 patch
 Patch101: 0001-ABI-Files.patch
-Patch102: 0002-mlx5-Allocate-accurate-aligned-DM-memory-size.patch
-Patch104: 0004-buildlib-Fix-a-warning-from-newer-pythons.patch
-Patch105: 0005-libibverbs-Fix-description-of-ibv_get_device_guid-ma.patch
-Patch106: 0006-verbs-Fix-ibv_create_wq-to-set-wq_context.patch
-Patch108: 0008-libibverbs-Fix-ABI_placeholder1-and-ABI_placeholder2.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
+
+# 32-bit arm is missing required arch-specific memory barriers,
+ExcludeArch: %{arm}
 
 BuildRequires: binutils
 BuildRequires: cmake >= 2.8.11
@@ -41,14 +37,27 @@ BuildRequires: python3-docutils
 BuildRequires: valgrind-devel
 %endif
 BuildRequires: systemd
+BuildRequires: systemd-devel
+%if 0%{?fedora} >= 32 || 0%{?rhel} >= 8
+%define with_pyverbs %{?_with_pyverbs: 1} %{?!_with_pyverbs: %{?!_without_pyverbs: 1} %{?_without_pyverbs: 0}}
+%else
+%define with_pyverbs %{?_with_pyverbs: 1} %{?!_with_pyverbs: 0}
+%endif
+%if %{with_pyverbs}
 BuildRequires: python3-devel
+BuildRequires: python3-Cython
+%else
+%if 0%{?rhel} >= 8 || 0%{?fedora} >= 30
+BuildRequires: python3
+%else
+BuildRequires: python
+%endif
+%endif
+
 BuildRequires: sed
 BuildRequires: perl-generators
 
-Requires: dracut, kmod, systemd
-%if 0%{?fedora} >= 24
-Requires: systemd-udev
-%endif
+Requires: pciutils
 # Red Hat/Fedora previously shipped redhat/ as a stand-alone
 # package called 'rdma', which we're supplanting here.
 Provides: rdma = %{version}-%{release}
@@ -57,9 +66,6 @@ Provides: rdma-ndd = %{version}-%{release}
 Obsoletes: rdma-ndd < %{version}-%{release}
 # the ndd utility moved from infiniband-diags to rdma-core
 Conflicts: infiniband-diags <= 1.6.7
-Requires: pciutils
-# 32-bit arm is missing required arch-specific memory barriers,
-ExcludeArch: %{arm}
 
 # Since we recommend developers use Ninja, so should packagers, for consistency.
 %define CMAKE_FLAGS %{nil}
@@ -86,19 +92,19 @@ dracut rules, and the rdma-ndd utility.
 %package devel
 Summary: RDMA core development libraries and headers
 Requires: %{name}%{?_isa} = %{version}-%{release}
-Requires: libibverbs = %{version}-%{release}
+Requires: libibverbs%{?_isa} = %{version}-%{release}
 Provides: libibverbs-devel = %{version}-%{release}
 Obsoletes: libibverbs-devel < %{version}-%{release}
-Requires: libibumad = %{version}-%{release}
+Requires: libibumad%{?_isa} = %{version}-%{release}
 Provides: libibumad-devel = %{version}-%{release}
 Obsoletes: libibumad-devel < %{version}-%{release}
-Requires: librdmacm = %{version}-%{release}
+Requires: librdmacm%{?_isa} = %{version}-%{release}
 Provides: librdmacm-devel = %{version}-%{release}
 Obsoletes: librdmacm-devel < %{version}-%{release}
-Requires: ibacm = %{version}-%{release}
+Requires: ibacm%{?_isa} = %{version}-%{release}
 Provides: ibacm-devel = %{version}-%{release}
 Obsoletes: ibacm-devel < %{version}-%{release}
-Requires: infiniband-diags = %{version}-%{release}
+Requires: infiniband-diags%{?_isa} = %{version}-%{release}
 Provides: infiniband-diags-devel = %{version}-%{release}
 Obsoletes: infiniband-diags-devel < %{version}-%{release}
 Provides: libibmad-devel = %{version}-%{release}
@@ -109,7 +115,7 @@ RDMA core development libraries and headers.
 
 %package -n infiniband-diags
 Summary: InfiniBand Diagnostic Tools
-Requires: libibumad = %{version}-%{release}
+Requires: libibumad%{?_isa} = %{version}-%{release}
 Provides: perl(IBswcountlimits)
 Provides: libibmad = %{version}-%{release}
 Obsoletes: libibmad < %{version}-%{release}
@@ -126,6 +132,8 @@ Summary: A library and drivers for direct userspace use of RDMA (InfiniBand/iWAR
 Requires: %{name}%{?_isa} = %{version}-%{release}
 Provides: libcxgb4 = %{version}-%{release}
 Obsoletes: libcxgb4 < %{version}-%{release}
+Provides: libefa = %{version}-%{release}
+Obsoletes: libefa < %{version}-%{release}
 Provides: libhfi1 = %{version}-%{release}
 Obsoletes: libhfi1 < %{version}-%{release}
 Provides: libi40iw = %{version}-%{release}
@@ -150,6 +158,7 @@ Device-specific plug-in ibverbs userspace drivers are included:
 
 - libbxnt_re: Broadcom NetXtreme-E RoCE HCA
 - libcxgb4: Chelsio T4 iWARP HCA
+- libefa: Amazon Elastic Fabric Adapter
 - libhfi1: Intel Omni-Path HFI
 - libhns: HiSilicon Hip06 SoC
 - libi40iw: Intel Ethernet Connection X722 RDMA
@@ -157,6 +166,7 @@ Device-specific plug-in ibverbs userspace drivers are included:
 - libmlx5: Mellanox Connect-IB/X-4+ InfiniBand HCA
 - libqedr: QLogic QL4xxx RoCE HCA
 - librxe: A software implementation of the RoCE protocol
+- libsiw: A software implementation of the iWarp protocol
 - libvmw_pvrdma: VMware paravirtual RDMA device
 
 %package -n libibverbs-utils
@@ -235,17 +245,22 @@ Requires: libibverbs%{?_isa} = %{version}-%{release}
 In conjunction with the kernel ib_srp driver, srp_daemon allows you to
 discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 
+%if %{with_pyverbs}
+%package -n python3-pyverbs
+Summary: Python3 API over IB verbs
+%{?python_provide:%python_provide python3-pyverbs}
+Requires: librdmacm%{?_isa} = %{version}-%{release}
+Requires: libibverbs%{?_isa} = %{version}-%{release}
+
+%description -n python3-pyverbs
+Pyverbs is a Cython-based Python API over libibverbs, providing an
+easy, object-oriented access to IB verbs.
+%endif
+
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
 %patch3 -p1
 %patch101 -p1
-%patch102 -p1
-%patch104 -p1
-%patch105 -p1
-%patch106 -p1
-%patch108 -p1
 
 %build
 
@@ -280,7 +295,16 @@ discover and use SCSI devices via the SCSI RDMA Protocol over InfiniBand.
 %if %{with_static}
          -DENABLE_STATIC=1 \
 %endif
-         %{EXTRA_CMAKE_FLAGS}
+         %{EXTRA_CMAKE_FLAGS} \
+%if %{defined __python3}
+         -DPYTHON_EXECUTABLE:PATH=%{__python3} \
+         -DCMAKE_INSTALL_PYTHON_ARCH_LIB:PATH=%{python3_sitearch} \
+%endif
+%if %{with_pyverbs}
+         -DNO_PYVERBS=0
+%else
+         -DNO_PYVERBS=1
+%endif
 %make_jobs
 
 %install
@@ -296,17 +320,12 @@ mkdir -p %{buildroot}%{_libexecdir}
 mkdir -p %{buildroot}%{_udevrulesdir}
 mkdir -p %{buildroot}%{dracutlibdir}/modules.d/05rdma
 mkdir -p %{buildroot}%{sysmodprobedir}
-install -D -m0644 redhat/rdma.conf %{buildroot}/%{_sysconfdir}/rdma/rdma.conf
-install -D -m0644 redhat/rdma.sriov-vfs %{buildroot}/%{_sysconfdir}/rdma/sriov-vfs
 install -D -m0644 redhat/rdma.mlx4.conf %{buildroot}/%{_sysconfdir}/rdma/mlx4.conf
-install -D -m0644 redhat/rdma.service %{buildroot}%{_unitdir}/rdma.service
 install -D -m0755 redhat/rdma.modules-setup.sh %{buildroot}%{dracutlibdir}/modules.d/05rdma/module-setup.sh
-install -D -m0644 redhat/rdma.udev-rules %{buildroot}%{_udevrulesdir}/98-rdma.rules
 install -D -m0644 redhat/rdma.mlx4.sys.modprobe %{buildroot}%{sysmodprobedir}/libmlx4.conf
-install -D -m0755 redhat/rdma.kernel-init %{buildroot}%{_libexecdir}/rdma-init-kernel
-install -D -m0755 redhat/rdma.sriov-init %{buildroot}%{_libexecdir}/rdma-set-sriov-vf
 install -D -m0755 redhat/rdma.mlx4-setup.sh %{buildroot}%{_libexecdir}/mlx4-setup.sh
-
+rm -f %{buildroot}%{_sysconfdir}/rdma/modules/rdma.conf
+install -D -m0644 redhat/rdma.conf %{buildroot}%{_sysconfdir}/rdma/modules/rdma.conf
 # ibdev2netdev helper script
 install -D -m0755 %{SOURCE1} %{buildroot}%{_bindir}/
 
@@ -335,13 +354,13 @@ rm -f %{buildroot}/%{_libdir}/libibverbs/libmthca-rdmav*.so
 rm -f %{buildroot}/%{_sysconfdir}/libibverbs.d/mthca.driver
 rm -f %{buildroot}/%{_libdir}/libibverbs/libipathverbs-rdmav*.so
 rm -f %{buildroot}/%{_sysconfdir}/libibverbs.d/ipathverbs.driver
-find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 
 %post -n rdma-core
-# we ship udev rules, so trigger an update.
+if [ -x /sbin/udevadm ]; then
 /sbin/udevadm trigger --subsystem-match=infiniband --action=change || true
 /sbin/udevadm trigger --subsystem-match=net --action=change || true
 /sbin/udevadm trigger --subsystem-match=infiniband_mad --action=change || true
+fi
 
 %post -n infiniband-diags -p /sbin/ldconfig
 %postun -n infiniband-diags
@@ -385,27 +404,40 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %dir %{_docdir}/%{name}
 %doc %{_docdir}/%{name}/README.md
 %doc %{_docdir}/%{name}/udev.md
-%config(noreplace) %{_sysconfdir}/rdma/*
+%config(noreplace) %{_sysconfdir}/rdma/mlx4.conf
+%config(noreplace) %{_sysconfdir}/rdma/modules/infiniband.conf
+%config(noreplace) %{_sysconfdir}/rdma/modules/iwarp.conf
+%config(noreplace) %{_sysconfdir}/rdma/modules/opa.conf
+%config(noreplace) %{_sysconfdir}/rdma/modules/rdma.conf
+%config(noreplace) %{_sysconfdir}/rdma/modules/roce.conf
 %config(noreplace) %{_sysconfdir}/udev/rules.d/*
+%dir %{_sysconfdir}/modprobe.d
 %ifnarch s390
 %config(noreplace) %{_sysconfdir}/modprobe.d/mlx4.conf
 %endif
 %config(noreplace) %{_sysconfdir}/modprobe.d/truescale.conf
 %{_unitdir}/rdma-hw.target
 %{_unitdir}/rdma-load-modules@.service
-%{_unitdir}/rdma.service
+%dir %{dracutlibdir}
+%dir %{dracutlibdir}/modules.d
 %dir %{dracutlibdir}/modules.d/05rdma
 %{dracutlibdir}/modules.d/05rdma/module-setup.sh
+%dir %{_udevrulesdir}
 %{_udevrulesdir}/../rdma_rename
-%{_udevrulesdir}/*
+%{_udevrulesdir}/60-rdma-ndd.rules
+%{_udevrulesdir}/60-rdma-persistent-naming.rules
+%{_udevrulesdir}/75-rdma-description.rules
+%{_udevrulesdir}/90-rdma-hw-modules.rules
+%{_udevrulesdir}/90-rdma-ulp-modules.rules
+%{_udevrulesdir}/90-rdma-umad.rules
+%dir %{sysmodprobedir}
 %{sysmodprobedir}/libmlx4.conf
-%{_libexecdir}/rdma-init-kernel
-%{_libexecdir}/rdma-set-sriov-vf
 %{_libexecdir}/mlx4-setup.sh
 %{_libexecdir}/truescale-serdes.cmds
 %{_sbindir}/rdma-ndd
 %{_bindir}/ibdev2netdev
 %{_unitdir}/rdma-ndd.service
+%{_mandir}/man7/rxe*
 %{_mandir}/man8/rdma-ndd.*
 %license COPYING.*
 
@@ -420,60 +452,85 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %endif
 %{_libdir}/lib*.so
 %{_libdir}/pkgconfig/*.pc
+%{_mandir}/man3/efadv*
 %{_mandir}/man3/ibv_*
 %{_mandir}/man3/rdma*
 %{_mandir}/man3/umad*
 %{_mandir}/man3/*_to_ibv_rate.*
-%ifnarch s390
-%{_mandir}/man3/mlx4dv*
-%{_mandir}/man3/mlx5dv*
-%{_mandir}/man7/mlx5dv*
-%endif
 %{_mandir}/man7/rdma_cm.*
+%ifnarch s390
+%{_mandir}/man3/mlx5dv*
+%{_mandir}/man3/mlx4dv*
+%{_mandir}/man7/efadv*
+%{_mandir}/man7/mlx5dv*
+%{_mandir}/man7/mlx4dv*
+%endif
 %{_mandir}/man3/ibnd_*
 
 %files -n infiniband-diags
 %{_sbindir}/ibaddr
+%{_mandir}/man8/ibaddr*
 %{_sbindir}/ibnetdiscover
+%{_mandir}/man8/ibnetdiscover*
 %{_sbindir}/ibping
+%{_mandir}/man8/ibping*
 %{_sbindir}/ibportstate
+%{_mandir}/man8/ibportstate*
 %{_sbindir}/ibroute
+%{_mandir}/man8/ibroute.*
 %{_sbindir}/ibstat
+%{_mandir}/man8/ibstat.*
 %{_sbindir}/ibsysstat
+%{_mandir}/man8/ibsysstat*
 %{_sbindir}/ibtracert
+%{_mandir}/man8/ibtracert*
 %{_sbindir}/perfquery
+%{_mandir}/man8/perfquery*
 %{_sbindir}/sminfo
+%{_mandir}/man8/sminfo*
 %{_sbindir}/smpdump
+%{_mandir}/man8/smpdump*
 %{_sbindir}/smpquery
+%{_mandir}/man8/smpquery*
 %{_sbindir}/saquery
+%{_mandir}/man8/saquery*
 %{_sbindir}/vendstat
+%{_mandir}/man8/vendstat*
 %{_sbindir}/iblinkinfo
+%{_mandir}/man8/iblinkinfo*
 %{_sbindir}/ibqueryerrors
+%{_mandir}/man8/ibqueryerrors*
 %{_sbindir}/ibcacheedit
+%{_mandir}/man8/ibcacheedit*
 %{_sbindir}/ibccquery
+%{_mandir}/man8/ibccquery*
 %{_sbindir}/ibccconfig
+%{_mandir}/man8/ibccconfig*
 %{_sbindir}/dump_fts
+%{_mandir}/man8/dump_fts*
 %{_sbindir}/ibhosts
+%{_mandir}/man8/ibhosts*
 %{_sbindir}/ibswitches
+%{_mandir}/man8/ibswitches*
 %{_sbindir}/ibnodes
+%{_mandir}/man8/ibnodes*
 %{_sbindir}/ibrouters
+%{_mandir}/man8/ibrouters*
 %{_sbindir}/ibfindnodesusing.pl
+%{_mandir}/man8/ibfindnodesusing*
 %{_sbindir}/ibidsverify.pl
+%{_mandir}/man8/ibidsverify*
 %{_sbindir}/check_lft_balance.pl
+%{_mandir}/man8/check_lft_balance*
 %{_sbindir}/dump_lfts.sh
+%{_mandir}/man8/dump_lfts*
 %{_sbindir}/dump_mfts.sh
+%{_mandir}/man8/dump_mfts*
 %{_sbindir}/ibstatus
+%{_mandir}/man8/ibstatus*
+%{_mandir}/man8/infiniband-diags*
 %{_libdir}/libibmad*.so.*
 %{_libdir}/libibnetdisc*.so.*
-%{_mandir}/man8/infiniband-diags*
-%{_mandir}/man8/check_lft_balance*
-%{_mandir}/man8/dump*
-%{_mandir}/man8/ib*
-%{_mandir}/man8/perfquery*
-%{_mandir}/man8/saquery*
-%{_mandir}/man8/sminfo*
-%{_mandir}/man8/smp*
-%{_mandir}/man8/vendstat*
 %{perl_vendorlib}/IBswcountlimits.pm
 %config(noreplace) %{_sysconfdir}/infiniband-diags/error_thresholds
 %config(noreplace) %{_sysconfdir}/infiniband-diags/ibdiag.conf
@@ -481,11 +538,12 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %files -n libibverbs
 %dir %{_sysconfdir}/libibverbs.d
 %dir %{_libdir}/libibverbs
+%{_libdir}/libefa.so.*
 %{_libdir}/libibverbs*.so.*
 %{_libdir}/libibverbs/*.so
 %ifnarch s390
-%{_libdir}/libmlx4.so.*
 %{_libdir}/libmlx5.so.*
+%{_libdir}/libmlx4.so.*
 %endif
 %config(noreplace) %{_sysconfdir}/libibverbs.d/*.driver
 %doc %{_docdir}/%{name}/libibverbs.md
@@ -520,7 +578,9 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %files -n iwpmd
 %{_sbindir}/iwpmd
 %{_unitdir}/iwpmd.service
+%config(noreplace) %{_sysconfdir}/rdma/modules/iwpmd.conf
 %config(noreplace) %{_sysconfdir}/iwpmd.conf
+%{_udevrulesdir}/90-iwpmd.rules
 %{_mandir}/man8/iwpmd.*
 %{_mandir}/man5/iwpmd.*
 
@@ -564,6 +624,7 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 
 %files -n srp_daemon
 %config(noreplace) %{_sysconfdir}/srp_daemon.conf
+%config(noreplace) %{_sysconfdir}/rdma/modules/srp_daemon.conf
 %{_libexecdir}/srp_daemon/start_on_all_ports
 %{_unitdir}/srp_daemon.service
 %{_unitdir}/srp_daemon_port@.service
@@ -571,13 +632,27 @@ find %{buildroot}  -name '*efa*' -exec rm -fv {} \;
 %{_sbindir}/srp_daemon
 %{_sbindir}/srp_daemon.sh
 %{_sbindir}/run_srp_daemon
+%{_udevrulesdir}/60-srp_daemon.rules
 %{_mandir}/man5/srp_daemon.service.5*
 %{_mandir}/man5/srp_daemon_port@.service.5*
 %{_mandir}/man8/ibsrpdm.8*
 %{_mandir}/man8/srp_daemon.8*
 %doc %{_docdir}/%{name}/ibsrpdm.md
 
+%if %{with_pyverbs}
+%files -n python3-pyverbs
+%{python3_sitearch}/pyverbs
+%{_docdir}/%{name}/tests/*.py
+%endif
+
 %changelog
+* Tue Nov 03 2020 Honggang Li <honli@redhat.com> - 32.0-1
+- Update to upstream v32 release for features and fixes
+- Support Amazon Elastic Fabric Adapter
+- Enable pyverbs
+- Add a check for udevadm in the specfile
+- Resolves: bz1851721, bz1856076, bz1887396, bz1868804
+
 * Tue Jun 09 2020 Honggang Li <honli@redhat.com> - 29.0-3
 - BuildRequires perl-generators
 - Backport upstream stable-v29 commits
