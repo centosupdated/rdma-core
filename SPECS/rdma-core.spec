@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 32.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -19,6 +19,14 @@ Source3: rxe_cfg.8.gz
 Patch3: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
 # stable-v32 patch
 Patch101: 0001-ABI-Files.patch
+# Bug fixes applied after upstream v32.0
+Patch201: 0001-Fix-cmd_fd-leak-in-mlx5_alloc_context.patch
+Patch202: 0001-mlx5-Fix-wqe-size-parameter-in-wqe-signature-calcula.patch
+Patch203: 0001-mlx5-DR-Fix-incorrect-use-of-fl_roce_enabled-capabil.patch
+Patch204: 0001-mlx5-DR-Create-NC-UAR-as-default-but-fall-back-to-WC.patch
+Patch205: 0001-efa-Flush-write-combining-writes-before-writing-to-t.patch
+Patch206: 0001-udaddy-Fix-create_reply_ah-error-flow.patch
+Patch207: 0001-infiniband-diags-specify-the-HCA-name-and-Port-numbe.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -261,6 +269,13 @@ easy, object-oriented access to IB verbs.
 %setup -q
 %patch3 -p1
 %patch101 -p1
+%patch201 -p1
+%patch202 -p1
+%patch203 -p1
+%patch204 -p1
+%patch205 -p1
+%patch206 -p1
+%patch207 -p1
 
 %build
 
@@ -646,6 +661,10 @@ fi
 %endif
 
 %changelog
+* Tue Dec 08 2020 Honggang Li <honli@redhat.com> - 32.0-2
+- Backport bug fixes applied after upstream v32.0
+- Resolves: bz1902613, bz1875265
+
 * Tue Nov 03 2020 Honggang Li <honli@redhat.com> - 32.0-1
 - Update to upstream v32 release for features and fixes
 - Support Amazon Elastic Fabric Adapter
