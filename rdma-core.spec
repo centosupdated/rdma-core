@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 33.0
-Release: 3%{?dist}
+Release: 4%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -646,6 +646,9 @@ fi
 %endif
 
 %changelog
+* Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 33.0-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
+
 * Mon Jan 25 2021 Honggang Li <honli@redhat.com> - 33.0-3
 - Fix ELN build issue
 
