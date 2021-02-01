@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 33.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -11,6 +11,7 @@ License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
 Patch1: 0001-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
+Patch2: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -263,7 +264,13 @@ easy, object-oriented access to IB verbs.
 %endif
 
 %prep
-%autosetup -v -p1
+%setup -q
+%if 0%{?fedora}
+%patch1 -p1
+%endif
+%if 0%{?rhel}
+%patch2 -p1
+%endif
 
 %build
 
@@ -646,6 +653,9 @@ fi
 %endif
 
 %changelog
+* Mon Feb 01 2021 Honggang Li <honli@redhat.com> - 33.0-5
+- Disable HCA rename for ELN
+
 * Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 33.0-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
 
