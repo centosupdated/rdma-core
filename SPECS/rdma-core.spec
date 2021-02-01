@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 32.0
-Release: 3%{?dist}
+Release: 4%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -28,6 +28,22 @@ Patch205: 0001-efa-Flush-write-combining-writes-before-writing-to-t.patch
 Patch206: 0001-udaddy-Fix-create_reply_ah-error-flow.patch
 Patch207: 0001-infiniband-diags-specify-the-HCA-name-and-Port-numbe.patch
 Patch208: 0001-libqedr-Set-XRC-functions-only-in-RoCE-mode.patch
+Patch209: 0001-qedr-fix-USE_AFTER_FREE-issue.patch
+Patch210: 0001-mlx5-Consider-single-threaded-mode-for-shared-UAR.patch
+Patch211: 0001-rdma_server-Add-s-option-in-rdma_server-s-manual.patch
+Patch212: 0001-librdmacm-Don-t-overwrite-errno-returned-from-libibv.patch
+Patch213: 0001-libqedr-Fix-reported-error-code-from-create_cq.patch
+Patch214: 0001-cxgb4-Fix-reported-error-code-from-create_cq.patch
+Patch215: 0001-verbs-Update-the-type-of-some-variables-in-documents.patch
+Patch216: 0001-verbs-Replace-SQ-with-RQ-in-max_recv_sge-s-documents.patch
+Patch217: 0001-bnxt_re-Fix-reported-error-code-from-create_cq.patch
+Patch218: 0001-mlx5-DR-Avoid-ICM-depletion-on-multiple-domains.patch
+Patch219: 0001-srp_daemon-Fix-systemd-dependency.patch
+Patch220: 0001-pyverbs-Add-mlx5dv-CQ-support.patch
+Patch221: 0001-tests-Add-mlx5-CQ-tests.patch
+Patch222: 0001-tests-Check-CQE-compression-cap-before-using-it.patch
+# RHEL specific patch for OPA ibacm plugin
+Patch300: 0001-ibacm-acm.c-load-plugin-while-it-is-soft-link.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -278,6 +294,21 @@ easy, object-oriented access to IB verbs.
 %patch206 -p1
 %patch207 -p1
 %patch208 -p1
+%patch209 -p1
+%patch210 -p1
+%patch211 -p1
+%patch212 -p1
+%patch213 -p1
+%patch214 -p1
+%patch215 -p1
+%patch216 -p1
+%patch217 -p1
+%patch218 -p1
+%patch219 -p1
+%patch220 -p1
+%patch221 -p1
+%patch222 -p1
+%patch300 -p1
 
 %build
 
@@ -663,6 +694,11 @@ fi
 %endif
 
 %changelog
+* Thu Jan 28 2021 Honggang Li <honli@redhat.com> - 32.0-4
+- Update to upstream stable release v32.1
+- Fix mlx5 pyverbs CQ test
+- Resolves: bz1915745, bz1907377
+
 * Tue Dec 22 2020 Honggang Li <honli@redhat.com> - 32.0-3
 - libqedr: Set XRC functions only in RoCE mode
 - Resolves: bz1894516
