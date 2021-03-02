@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 33.0
-Release: 5%{?dist}
+Release: 6%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -653,6 +653,10 @@ fi
 %endif
 
 %changelog
+* Tue Mar 02 2021 Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl> - 33.0-6
+- Rebuilt for updated systemd-rpm-macros
+  See https://pagure.io/fesco/issue/2583.
+
 * Mon Feb 01 2021 Honggang Li <honli@redhat.com> - 33.0-5
 - Disable HCA rename for ELN
 
