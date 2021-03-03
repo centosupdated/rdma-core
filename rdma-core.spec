@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 33.0
-Release: 6%{?dist}
+Version: 34.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -653,6 +653,9 @@ fi
 %endif
 
 %changelog
+* Wed Mar 03 2021 Honggang Li <honli@redhat.com> - 34.0-1
+- Rebase to upstream release v34.0
+
 * Tue Mar 02 2021 Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl> - 33.0-6
 - Rebuilt for updated systemd-rpm-macros
   See https://pagure.io/fesco/issue/2583.
