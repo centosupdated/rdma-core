@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 34.0
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -85,6 +85,11 @@ BuildRequires: make
 %if 0%{?fedora} >= 25 || 0%{?rhel} == 8
 # pandoc was introduced in FC25, Centos8
 BuildRequires: pandoc
+%endif
+
+%if 0%{?fedora} >= 34
+# self obsoletes to remove i686 multilib package when updating to F34
+Obsoletes: rdma-core < 34.0-3
 %endif
 
 %description
@@ -653,6 +658,9 @@ fi
 %endif
 
 %changelog
+* Tue Mar 30 2021 Pete Walter <pwalter@fedoraproject.org> - 34.0-3
+- Add self obsoletes to remove i686 multilib package when updating to F34
+
 * Mon Mar 08 2021 Honggang Li <honli@redhat.com> - 34.0-2
 - RHEL9 will use prebuild doc
 
