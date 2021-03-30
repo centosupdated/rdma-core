@@ -1,0 +1,34 @@
+From d3122072034c574cadbd74df60bfe6c2464a9924 Mon Sep 17 00:00:00 2001
+From: Nicolas Morey-Chaisemartin <nmoreychaisemartin@suse.com>
+Date: Mon, 11 Jan 2021 10:51:01 +0100
+Subject: [PATCH] srp_daemon: Fix systemd dependency
+
+[ Upstream commit 460f4368ece1652bcf9c4d282e331e9422c02841 ]
+
+remote-fs-pre.target is a passive target that is not loaded without someone
+actively requiring it. Even is remote-fs.target is active.
+This means that srp_daemon will not get started at boot
+unless another service explicitely requires remote-fs-pre.target.
+
+This solves the issue by having the srp_daemon service wanted by
+the multi-user.target.
+
+Fixes: 1c7fe513e3e9 (srp_daemon: One systemd service per port)
+Signed-off-by: Nicolas Morey-Chaisemartin <nmoreychaisemartin@suse.com>
+---
+ srp_daemon/srp_daemon.service.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/srp_daemon/srp_daemon.service.in b/srp_daemon/srp_daemon.service.in
+index 188b7e1a3712..bdd70db566af 100644
+--- a/srp_daemon/srp_daemon.service.in
++++ b/srp_daemon/srp_daemon.service.in
+@@ -16,4 +16,4 @@ ProtectKernelModules=yes
+ RestrictRealtime=yes
+ 
+ [Install]
+-WantedBy=remote-fs-pre.target
++WantedBy=multi-user.target
+-- 
+2.25.4
+
