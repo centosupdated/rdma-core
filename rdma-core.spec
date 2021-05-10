@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 34.0
-Release: 4%{?dist}
+Version: 35.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -658,6 +658,9 @@ fi
 %endif
 
 %changelog
+* Mon May 10 2021 Honggang Li <honli@redhat.com> - 35.0-1
+- Rebase to upstream release v35.0
+
 * Wed Mar 31 2021 Pete Walter <pwalter@fedoraproject.org> - 34.0-4
 - Fix libibverbs-core obsoletes when updating to F35 (#1943375)
 
