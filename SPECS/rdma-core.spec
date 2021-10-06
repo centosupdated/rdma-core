@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 32.0
-Release: 4%{?dist}
+Version: 35.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -17,33 +17,9 @@ Source1: ibdev2netdev
 Source2: rxe_cfg
 Source3: rxe_cfg.8.gz
 Patch3: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
-# stable-v32 patch
-Patch101: 0001-ABI-Files.patch
-# Bug fixes applied after upstream v32.0
-Patch201: 0001-Fix-cmd_fd-leak-in-mlx5_alloc_context.patch
-Patch202: 0001-mlx5-Fix-wqe-size-parameter-in-wqe-signature-calcula.patch
-Patch203: 0001-mlx5-DR-Fix-incorrect-use-of-fl_roce_enabled-capabil.patch
-Patch204: 0001-mlx5-DR-Create-NC-UAR-as-default-but-fall-back-to-WC.patch
-Patch205: 0001-efa-Flush-write-combining-writes-before-writing-to-t.patch
-Patch206: 0001-udaddy-Fix-create_reply_ah-error-flow.patch
-Patch207: 0001-infiniband-diags-specify-the-HCA-name-and-Port-numbe.patch
-Patch208: 0001-libqedr-Set-XRC-functions-only-in-RoCE-mode.patch
-Patch209: 0001-qedr-fix-USE_AFTER_FREE-issue.patch
-Patch210: 0001-mlx5-Consider-single-threaded-mode-for-shared-UAR.patch
-Patch211: 0001-rdma_server-Add-s-option-in-rdma_server-s-manual.patch
-Patch212: 0001-librdmacm-Don-t-overwrite-errno-returned-from-libibv.patch
-Patch213: 0001-libqedr-Fix-reported-error-code-from-create_cq.patch
-Patch214: 0001-cxgb4-Fix-reported-error-code-from-create_cq.patch
-Patch215: 0001-verbs-Update-the-type-of-some-variables-in-documents.patch
-Patch216: 0001-verbs-Replace-SQ-with-RQ-in-max_recv_sge-s-documents.patch
-Patch217: 0001-bnxt_re-Fix-reported-error-code-from-create_cq.patch
-Patch218: 0001-mlx5-DR-Avoid-ICM-depletion-on-multiple-domains.patch
-Patch219: 0001-srp_daemon-Fix-systemd-dependency.patch
-Patch220: 0001-pyverbs-Add-mlx5dv-CQ-support.patch
-Patch221: 0001-tests-Add-mlx5-CQ-tests.patch
-Patch222: 0001-tests-Check-CQE-compression-cap-before-using-it.patch
 # RHEL specific patch for OPA ibacm plugin
 Patch300: 0001-ibacm-acm.c-load-plugin-while-it-is-soft-link.patch
+Patch301: 0001-Only-load-i40iw-for-i40e-device-with-specific-PCI-ID.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -285,30 +261,8 @@ easy, object-oriented access to IB verbs.
 %prep
 %setup -q
 %patch3 -p1
-%patch101 -p1
-%patch201 -p1
-%patch202 -p1
-%patch203 -p1
-%patch204 -p1
-%patch205 -p1
-%patch206 -p1
-%patch207 -p1
-%patch208 -p1
-%patch209 -p1
-%patch210 -p1
-%patch211 -p1
-%patch212 -p1
-%patch213 -p1
-%patch214 -p1
-%patch215 -p1
-%patch216 -p1
-%patch217 -p1
-%patch218 -p1
-%patch219 -p1
-%patch220 -p1
-%patch221 -p1
-%patch222 -p1
 %patch300 -p1
+%patch301 -p1
 
 %build
 
@@ -694,6 +648,10 @@ fi
 %endif
 
 %changelog
+* Fri May 14 2021 Honggang Li <honli@redhat.com> - 35.0-1
+- Update to upstream v35 release for features and fixes
+- Resolves: bz1915311
+
 * Thu Jan 28 2021 Honggang Li <honli@redhat.com> - 32.0-4
 - Update to upstream stable release v32.1
 - Fix mlx5 pyverbs CQ test
