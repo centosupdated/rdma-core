@@ -1,5 +1,5 @@
 Name: rdma-core
-Version: 38.0
+Version: 38.1
 Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
@@ -660,6 +660,9 @@ fi
 %endif
 
 %changelog
+* Thu Jan 06 2022 Honggang Li <honli@redhat.com> - 38.1-1
+- Rebase to upstream release v38.1
+
 * Tue Nov 23 2021 Honggang Li <honli@redhat.com> - 38.0-1
 - Rebase to upstream release v38.0
 
