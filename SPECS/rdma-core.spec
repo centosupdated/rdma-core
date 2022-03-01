@@ -1,5 +1,5 @@
 Name: rdma-core
-Version: 37.1
+Version: 37.2
 Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
@@ -12,6 +12,9 @@ Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
 Patch1: 0001-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
 Patch2: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
+Patch3: 0001-tests-Fix-comparing-qp_state-for-iWARP-providers.patch
+Patch4: 0001-bnxt_re-lib-Check-pointer-validity-while-freeing-que.patch
+Patch5: 0001-mlx5-Initialize-wr_data-when-post-a-work-request.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -269,6 +272,9 @@ easy, object-oriented access to IB verbs.
 %if 0%{?rhel}
 %patch2 -p1
 %endif
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %build
 
@@ -622,6 +628,10 @@ fi
 %endif
 
 %changelog
+* Tue Jan 18 2022 Honggang Li <honli@redhat.com> - 37.2-1
+- Rebase to upstream release v37.2
+- Resolves: rhbz#2035043, rhbz#2034948
+
 * Wed Oct 20 2021 Honggang Li <honli@redhat.com> - 37.1-1
 - Rebase to upstream release v37.1
 - Resolves: rhbz#1994803
