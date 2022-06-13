@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 39.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -660,6 +660,9 @@ fi
 %endif
 
 %changelog
+* Mon Jun 13 2022 Python Maint <python-maint@redhat.com> - 39.0-2
+- Rebuilt for Python 3.11
+
 * Sat Feb 05 2022 Honggang Li <honli@redhat.com> - 39.0-1
 - Rebase to upstream release v39.0
 
