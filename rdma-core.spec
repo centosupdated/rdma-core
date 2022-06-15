@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 39.0
-Release: 3%{?dist}
+Version: 41.0
+Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -660,6 +660,9 @@ fi
 %endif
 
 %changelog
+* Tue Aug 02 2022 Michal Schmidt <mschmidt@redhat.com> - 41.0-1
+- Rebase to upstream release v41.0
+
 * Sat Jul 23 2022 Fedora Release Engineering <releng@fedoraproject.org> - 39.0-3
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_37_Mass_Rebuild
 
