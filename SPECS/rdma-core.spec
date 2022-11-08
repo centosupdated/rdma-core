@@ -1,5 +1,5 @@
 Name: rdma-core
-Version: 37.2
+Version: 41.0
 Release: 1%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
@@ -19,8 +19,6 @@ Source3: rxe_cfg.8.gz
 Patch3: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
 # RHEL specific patch for OPA ibacm plugin
 Patch300: 0001-ibacm-acm.c-load-plugin-while-it-is-soft-link.patch
-
-Patch301: 0001-tests-Fix-comparing-qp_state-for-iWARP-providers.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -255,7 +253,6 @@ easy, object-oriented access to IB verbs.
 %setup -q
 %patch3 -p1
 %patch300 -p1
-%patch301 -p1
 
 %build
 
@@ -641,6 +638,10 @@ fi
 %endif
 
 %changelog
+* Fri Aug 05 2022 Michal Schmidt <mschmidt@redhat.com> - 41.0-1
+- Update to upstream release v41.0
+- Resolves: rhbz#2049518
+
 * Thu Jan 06 2022 Honggang Li <honli@redhat.com> - 37.2-1
 - Update to upstream v37.2 release for fixes
 - Resolves: bz2008509, bz2024865, bz1915555
