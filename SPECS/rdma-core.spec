@@ -1,6 +1,6 @@
 Name: rdma-core
-Version: 37.2
-Release: 1%{?dist}
+Version: 41.0
+Release: 3%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -12,9 +12,6 @@ Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
 Patch1: 0001-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
 Patch2: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
-Patch3: 0001-tests-Fix-comparing-qp_state-for-iWARP-providers.patch
-Patch4: 0001-bnxt_re-lib-Check-pointer-validity-while-freeing-que.patch
-Patch5: 0001-mlx5-Initialize-wr_data-when-post-a-work-request.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -272,9 +269,6 @@ easy, object-oriented access to IB verbs.
 %if 0%{?rhel}
 %patch2 -p1
 %endif
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
 
 %build
 
@@ -628,6 +622,10 @@ fi
 %endif
 
 %changelog
+* Tue Aug 02 2022 Michal Schmidt <mschmidt@redhat.com> - 41.0-3
+- Rebase to upstream release v41.0
+- Resolves: rhbz#2049521
+
 * Tue Jan 18 2022 Honggang Li <honli@redhat.com> - 37.2-1
 - Rebase to upstream release v37.2
 - Resolves: rhbz#2035043, rhbz#2034948
