@@ -1,6 +1,6 @@
 Name: rdma-core
 Version: 44.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: RDMA core userspace libraries and daemons
 
 # Almost everything is licensed under the OFA dual GPLv2, 2 Clause BSD license
@@ -10,8 +10,12 @@ Summary: RDMA core userspace libraries and daemons
 License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
-Patch1: 0001-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
-Patch2: udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
+# 0001-0003: https://github.com/linux-rdma/rdma-core/pull/1308
+Patch1: 0001-util-fix-overflow-in-remap_node_name.patch
+Patch2: 0002-infiniband-diags-drop-unnecessary-nodedesc-local-cop.patch
+Patch3: 0003-libibnetdisc-fix-printing-a-possibly-non-NUL-termina.patch
+Patch9998: 9998-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
+Patch9999: 9999-udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
 # Do not build static libs by default.
 %define with_static %{?_with_static: 1} %{?!_with_static: 0}
 
@@ -273,11 +277,14 @@ easy, object-oriented access to IB verbs.
 
 %prep
 %setup -q
-%if 0%{?fedora}
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%if 0%{?fedora}
+%patch9998 -p1
 %endif
 %if 0%{?rhel}
-%patch2 -p1
+%patch9999 -p1
 %endif
 
 %build
@@ -663,6 +670,9 @@ fi
 %endif
 
 %changelog
+* Thu Feb 02 2023 Michal Schmidt <mschmidt@redhat.com> - 44.0-2
+- Fix a couple of bugs found by covscan.
+
 * Tue Jan 31 2023 Michal Schmidt <mschmidt@redhat.com> - 44.0-1
 - Rebase to upstream v44.0.
 
