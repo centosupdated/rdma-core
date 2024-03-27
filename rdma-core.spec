@@ -10,6 +10,7 @@ Summary: RDMA core userspace libraries and daemons
 License: GPLv2 or BSD
 Url: https://github.com/linux-rdma/rdma-core
 Source: https://github.com/linux-rdma/rdma-core/releases/download/v%{version}/%{name}-%{version}.tar.gz
+Patch0001: 0001-pyverbs-Fix-build-failure.patch
 Patch9998: 9998-kernel-boot-Do-not-perform-device-rename-on-OPA-devi.patch
 Patch9999: 9999-udev-keep-NAME_KERNEL-as-default-interface-naming-co.patch
 # Do not build static libs by default.
@@ -278,6 +279,10 @@ easy, object-oriented access to IB verbs.
 %endif
 %if 0%{?rhel}
 %patch 9999 -p1
+%endif
+
+%if %{with_pyverbs}
+%patch 0001 -p1
 %endif
 
 %build
